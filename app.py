@@ -398,28 +398,7 @@ with g2:
     st.subheader("نسبة الشكاوى الحرجة (%)")
     st.bar_chart(summary.set_index("app_name")["critical_pct"])
 
-st.header("4️⃣ فرز لحظي لتعليق جديد (Triage)")
-with st.form("triage_form"):
-    f1, f2 = st.columns([2, 1])
-    with f1:
-        comment = st.text_area("نص التعليق", "App keeps crashing after the latest update!! Cannot login at all.")
-    with f2:
-        app_choice = st.selectbox("التطبيق", summary["app_name"].tolist())
-        likes = st.number_input("عدد الإعجابات", min_value=0, value=0)
-        hour = st.slider("ساعة النشر", 0, 23, 12)
-    submitted = st.form_submit_button("احسب احتمالية الخطورة")
 
-if submitted:
-    row = engineer(pd.DataFrame([{"app_name": app_choice, "content": comment, "thumbs_up": likes, "hour": hour}]))
-    x = pd.get_dummies(row[NUM_FEATURES + ["app_name"]], columns=["app_name"], dtype=int).reindex(
-        columns=results["columns"], fill_value=0
-    )
-    prob = results["model"].predict_proba(x)[0][1]
-    pred = results["model"].predict(x)[0]
-    if pred == 1:
-        st.error(f"⚠️ شكوى حرجة محتملة — الاحتمالية: {prob:.1%}. حوّلها لفريق الدعم الفني فورًا.")
-    else:
-        st.success(f"✅ غير حرجة — احتمالية الخطورة: {prob:.1%}.")
 
 # ----------------------------------------------------------------------------
 # 5) Executive report + downloads
